@@ -7,13 +7,14 @@ from rclpy.impl.logging_severity import LoggingSeverity
 from gui.gui_node import GUINode
 
 # Dictionary linking LoggingSeverity to a QColor
+# Note: UNSET and INFO are omitted so they can use the default theme text color.
 SEVERITY_LEVELS_DICT = {
-    LoggingSeverity.UNSET: QColor(0, 0, 0),
-    LoggingSeverity.DEBUG: QColor(50, 50, 50),
-    LoggingSeverity.INFO: QColor(150, 150, 150),
-    LoggingSeverity.WARN: QColor(150, 150, 0),
-    LoggingSeverity.ERROR: QColor(255, 0, 0),
-    LoggingSeverity.FATAL: QColor(168, 0, 0),
+    LoggingSeverity.UNSET: None,
+    LoggingSeverity.DEBUG: QColor(100, 100, 100),  # Lighter grey
+    LoggingSeverity.INFO: None,
+    LoggingSeverity.WARN: QColor(200, 200, 0),     # Brighter yellow
+    LoggingSeverity.ERROR: QColor(255, 0, 0),      # Red
+    LoggingSeverity.FATAL: QColor(168, 0, 0),      # Dark Red
 }
 
 
@@ -62,5 +63,12 @@ class Logger(QWidget):
 
         self.textbox.moveCursor(QTextCursor.MoveOperation.End)
         self.textbox.setCurrentFont(self.terminal_font)
-        self.textbox.setTextColor(SEVERITY_LEVELS_DICT[severity_key])
+        
+        color = SEVERITY_LEVELS_DICT.get(severity_key)
+        if color is not None:
+            self.textbox.setTextColor(color)
+        else:
+            from PyQt6.QtWidgets import QApplication
+            self.textbox.setTextColor(QApplication.palette().text().color())
+            
         self.textbox.insertPlainText(f'[{severity_key.name}]\t{message.msg}\n')
